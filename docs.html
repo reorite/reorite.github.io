@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080808"><meta name="description" content="Getting started and API overview for Reorite Engine."><title>Documentation — Reorite Engine</title><link rel="icon" href="assets/img/reorite-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css"><script defer src="assets/js/main.js"></script></head>
+<body><div class="topline"></div><header class="site-header"><a class="brand" href="index.html"><img src="assets/img/reorite-mark.svg" alt="" width="34" height="34"><span>REORITE<span class="brand-light"> ENGINE</span></span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span></button><nav class="nav"><a href="index.html">Home</a><a href="features.html">Features</a><a class="active" href="docs.html">Documentation</a><a href="roadmap.html">Roadmap</a><a href="about.html">About</a><a class="nav-github" href="https://github.com/PSKINGxd/Reorite-Engine" target="_blank" rel="noreferrer">GitHub ↗</a></nav></header>
+<main><section class="page-hero wrap docs-hero"><p class="section-kicker">02 / DEVELOPER REFERENCE</p><h1>Start building<br><span class="outline-text">with Reorite.</span></h1><p class="hero-lead">A compact guide to the current public API. For the complete and most up-to-date reference, always check the documentation in the source repository.</p></section>
+<section class="docs-layout wrap">
+<aside class="docs-sidebar"><p class="section-kicker">ON THIS PAGE</p><a href="#requirements">Requirements</a><a href="#quick-start">Quick start</a><a href="#configuration">Configuration</a><a href="#loop">Application loop</a><a href="#drawing">Drawing API</a><a href="#images">Images</a><a href="#fonts">Font renderer</a><a href="#input">Input & platform status</a></aside>
+<div class="docs-content">
+<section id="requirements" class="doc-section"><p class="section-kicker">01 / SETUP</p><h2>Requirements</h2><p>Reorite currently targets C++17 and uses SDL2 for windowing/rendering, SDL2_image for image loading, SDL2_ttf for font rendering, and nlohmann/json for configuration.</p><ul class="doc-list"><li>C++17-compatible compiler</li><li>SDL2 development library</li><li>SDL2_image development library</li><li>SDL2_ttf development library</li><li>nlohmann/json (bundled in the repository)</li></ul><div class="notice"><b>Platform note</b><p>Windows with MSYS2 UCRT64 is the current development environment. Linux and macOS builds have not yet been verified. Do not treat portability improvements as confirmed platform support.</p></div><h3>Example build command · MSYS2 UCRT64</h3><pre class="doc-code"><code>g++ main.cpp -o Reorite.exe -std=c++17 -mconsole -I . -lmingw32 -lSDL2_image -lSDL2_ttf -lSDL2</code></pre><p class="small-note">This is a documented example for the current Windows environment, not a universal command for all toolchains.</p></section>
+<section id="quick-start" class="doc-section"><p class="section-kicker">02 / FIRST PROGRAM</p><h2>Quick start</h2><p>Include the main header and set configuration values before initialization.</p><pre class="doc-code"><code>#include "Reorite.h"
+
+int main() {
+    Reorite::Window::name = "My Reorite Project";
+    Reorite::Window::width = 800;
+    Reorite::Window::height = 600;
+
+    Reorite::System::GPU = true;
+    Reorite::System::Vsync = true;
+
+    if (!Reorite::Start::Init()) {
+        return 1;
+    }
+
+    while (Reorite::Running()) {
+        Reorite::Update();
+        Reorite::Draw::Rectangle(100, 100, 200, 100);
+        Reorite::Render();
+    }
+
+    Reorite::cleanup();
+    return 0;
+}</code></pre></section>
+<section id="configuration" class="doc-section"><p class="section-kicker">03 / SETTINGS</p><h2>Configuration</h2><p>Set these values before calling <code>Reorite::Start::Init()</code>. The current implementation uses them when creating the window and renderer.</p><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>Window::name</code></td><td>std::string</td><td>"Reorite Engine"</td></tr><tr><td><code>Window::width</code></td><td>int</td><td>800</td></tr><tr><td><code>Window::height</code></td><td>int</td><td>600</td></tr><tr><td><code>System::GPU</code></td><td>bool</td><td>false</td></tr><tr><td><code>System::Vsync</code></td><td>bool</td><td>true</td></tr></tbody></table></div><p>Initialization also accepts <code>Init(saveConfig, loadConfig)</code>. The documented defaults are <code>true</code> and <code>false</code> respectively. Configuration loading happens before SDL initialization and window creation, so loaded values may replace your defaults.</p></section>
+<section id="loop" class="doc-section"><p class="section-kicker">04 / FRAME LIFECYCLE</p><h2>Application loop</h2><p>The standard frame flow is: process events, clear/update the frame, perform drawing, then present it.</p><pre class="doc-code"><code>while (Reorite::Running()) {
+    Reorite::Update();
+
+    // Draw things here.
+
+    Reorite::Render();
+}
+
+Reorite::cleanup();</code></pre><p>Release renderer-dependent resources, such as image and font textures, before engine cleanup.</p></section>
+<section id="drawing" class="doc-section"><p class="section-kicker">05 / PRIMITIVES</p><h2>Drawing API</h2><p>Drawing calls belong between <code>Update()</code> and <code>Render()</code>. The current basic drawing API uses a shared drawing color.</p><div class="table-wrap"><table><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td><code>Draw::Point(x, y)</code></td><td>Draw one point</td></tr><tr><td><code>Draw::Line(x1, y1, x2, y2)</code></td><td>Draw a line</td></tr><tr><td><code>Draw::HorizontalLine(x, y, w)</code></td><td>Horizontal line</td></tr><tr><td><code>Draw::VerticalLine(x, y, h)</code></td><td>Vertical line</td></tr><tr><td><code>Draw::Rectangle(x, y, w, h)</code></td><td>Filled rectangle</td></tr><tr><td><code>Draw::RectangleBound(x, y, w, h)</code></td><td>Rectangle outline</td></tr><tr><td><code>Draw::Circle(x, y, r)</code></td><td>Circle outline</td></tr><tr><td><code>Draw::FilledCircle(x, y, r)</code></td><td>Filled circle</td></tr></tbody></table></div><p>Coordinates use the top-left as <code>(0, 0)</code>; X increases right and Y increases down.</p></section>
+<section id="images" class="doc-section"><p class="section-kicker">06 / IMAGE MODULE</p><h2>Images</h2><p>The image module uses SDL2_image. PNG support is initialized during engine startup. Load images before the main loop and reuse their textures while rendering.</p><pre class="doc-code"><code>Reorite::Image::Texture background;
+background.Load("Asset/background.png");
+
+while (Reorite::Running()) {
+    Reorite::Update();
+    background.Draw(0, 0);
+    Reorite::Render();
+}
+
+background.Unload();
+Reorite::cleanup();</code></pre><p>Available methods: <code>Load(const char*)</code>, <code>Draw(x, y)</code>, <code>Draw(x, y, width, height)</code>, and <code>Unload()</code>. Call <code>Unload()</code> before engine cleanup so the renderer is still valid.</p><a class="text-link" href="https://github.com/PSKINGxd/Reorite-Engine/blob/main/docs/Image%20Example/IMAGE_DOC.md" target="_blank" rel="noreferrer">Full image documentation ↗</a></section>
+<section id="fonts" class="doc-section"><p class="section-kicker">07 / TEXT MODULE</p><h2>Font renderer</h2><p>The font module uses SDL2_ttf and exposes <code>ReoriteText::Font</code>. It is a low-level text renderer, not a dialogue system.</p><pre class="doc-code"><code>ReoriteText::Font text;
+text.color = {255, 255, 255, 255};
+
+if (!text.Load("fonts/Roboto-Regular.ttf", 24,
+               "Hello from Reorite!")) {
+    return 1;
+}
+
+while (Reorite::Running()) {
+    Reorite::Update();
+    text.Draw(60, 20);
+    Reorite::Render();
+}
+
+text.Cleanup();
+Reorite::cleanup();</code></pre><p>Available members: <code>color</code>, <code>Load(path, size, text)</code>, <code>Draw(x, y)</code>, and <code>Cleanup()</code>. Set the color before loading because the text texture is generated during <code>Load()</code>.</p><a class="text-link" href="https://github.com/PSKINGxd/Reorite-Engine/blob/main/docs/Font%20Example/FONT_DOC.md" target="_blank" rel="noreferrer">Full font documentation ↗</a></section>
+<section id="input" class="doc-section"><p class="section-kicker">08 / STATUS</p><h2>Input & platform status</h2><p>Keyboard and mouse modules are included in the current project. Their APIs may evolve, so use the repository documentation and source as the authority for exact functions.</p><div class="table-wrap"><table><thead><tr><th>Platform</th><th>Current status</th></tr></thead><tbody><tr><td>Windows</td><td>Current development environment</td></tr><tr><td>Linux</td><td>Not yet verified</td></tr><tr><td>macOS</td><td>Not yet verified</td></tr></tbody></table></div><div class="notice"><b>Documentation can change</b><p>This website is a companion overview. The source repository is authoritative if an API or setup detail changes.</p></div><a class="button button-light" href="https://github.com/PSKINGxd/Reorite-Engine/tree/main/docs" target="_blank" rel="noreferrer">Open repository docs ↗</a></section>
+</div></section></main>
+<footer class="site-footer"><div class="wrap footer-main"><a class="brand" href="index.html"><img src="assets/img/reorite-mark.svg" alt="" width="30" height="30"><span>REORITE<span class="brand-light"> ENGINE</span></span></a><p>Write your idea in C++. Build it your way.</p><div class="footer-links"><a href="https://github.com/PSKINGxd/Reorite-Engine" target="_blank" rel="noreferrer">Source ↗</a><a href="features.html">Features</a><a href="roadmap.html">Roadmap</a></div></div><div class="wrap footer-bottom"><span>© 2026 Reorite Engine · MIT License</span><span>Developed by PSKiNGxd</span></div></footer></body></html>
